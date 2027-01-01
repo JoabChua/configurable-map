@@ -64,4 +64,4 @@ flowchart LR
   user -- "features" --> arcgis["ArcGIS feature service"]
 ```
 
-What would change in the code: the two repository classes and database setup move to Postgres, the header check becomes token verification, and the API gets a compiled build. The routes and service stay the same. Infrastructure would be defined in Terraform.
+What would change in the code: the two repository classes and database setup move to Postgres, the header check becomes token verification, and the API gets a compiled build. The service methods become async, because Postgres drivers are. The API contract and the ownership rules stay the same. Infrastructure would be defined in Terraform.

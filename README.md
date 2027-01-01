@@ -100,6 +100,7 @@ Save-and-share and startup sequences, and a possible production deployment, are 
 
 - It moved into `apps/web` so that the API and the shared schema can sit beside it.
 - `App.tsx` was split up. The map and table are now in `components/MapWorkspace.tsx`.
+- A sidebar for configurations was added. On narrow screens the map stays on top, with a switch between the sidebar and the table.
 - **The configuration is now applied in an effect.** The starter applied it in an inline `ref` callback, which React runs on every render. Once the app had state, any re-render would have put the sample configuration back.
 - The layer's zoom limit is removed. The service hides trees past 1:10,000, which left the map empty on a phone.
 - The `configure` helper is unchanged, apart from importing its type from the shared package.
@@ -163,7 +164,7 @@ Errors share one shape, `{ code, message, details? }`:
 | Published configurations can't change | Editable, or versioned | Updating is out of scope, and nobody's shared view changes unexpectedly | Fixing a mistake means saving and publishing a new one |
 | Settings stored as JSON | Tables for stops and columns | They are always read and written whole | SQL can't easily answer "which configurations use this attribute?" |
 | The API checks structure, not whether attributes exist | API fetches the layer's fields | Saving doesn't depend on ArcGIS being available | An unknown attribute can be saved through the API. The app skips it and tells the user |
-| Node's built-in SQLite | Postgres | Nothing extra to install, and only the repository classes contain queries | Suits a single server. Moving to Postgres means rewriting those classes |
+| Node's built-in SQLite | Postgres | Nothing extra to install, and all SQL is in the repository classes and the `db` folder | Suits a single server. Moving to Postgres means rewriting those and making the service async |
 | TypeScript API | Python (FastAPI) | One schema for both sides, in the language I know best | A Python team would need to port it. The OpenAPI contract would stay the same |
 | 404 for someone else's private item | 403 | Doesn't reveal that it exists | Slightly harder to debug |
 
@@ -181,7 +182,7 @@ Errors share one shape, `{ code, message, details? }`:
 
 ## Further improvements
 
-1. **Real sign-in** through OIDC. Only `users/authenticate.ts` on the API and the demo user hook and client header in the frontend would change.
+1. **Real sign-in** through OIDC. The main changes would be `users/authenticate.ts`, the demo user hook, the client header and how users are created. The ownership rules would stay the same.
 2. **Edit your own saved configurations. This is the main UX improvement I would make next.** Today, a small correction means saving another copy, which is awkward and fills up the list. I would add an update endpoint limited to the owner's private configurations, and an **Edit** button beside **Customise a copy**. Published ones would stay fixed, so nobody's shared view changes unexpectedly.
 3. **Let users choose their own starting configuration.** The app always opens on the dataset's default, as the brief asks. Someone who uses the same saved configuration every day still has to click it, or bookmark its link.
 4. **Delete and unpublish**, after deciding what happens to people already using a published configuration.
@@ -199,4 +200,4 @@ Comments marked `EXTENDING` in the code show where most of these would go.
 - **Accepted:** replacing the starter's inline `ref` callback with an effect. The callback runs on every render, so it would have overwritten the user's chosen configuration.
 - **Rejected:** a Python (FastAPI) backend, suggested as a closer match to the role's stack. I chose TypeScript because I can explain and change it confidently, and because one schema can then serve both sides.
 - **Substantially changed:** Gemini found that the open legend covered the table on narrow screens and suggested `overflow: hidden` on the map. Testing showed that the legend still covered the table, so it now starts collapsed on narrow screens instead.
-- **Verified by:** automated tests and type checks. The AI also ran all five requirements in a browser, including with the API stopped, against a stand-in for the tree dataset. I then checked it myself against the real dataset: the default loads, colour and column changes show on the map and table, saved configurations survive a reload, unpublished ones are hidden from other users, and the legend works in a narrow window.
+- **Verified by:** automated tests and type checks. The AI also ran all five requirements in a browser, including with the API stopped, against a stand-in for the tree dataset. I then checked it myself against the real dataset: the default loads, colour and column changes show on the map and table, saved configurations survive a reload, unpublished ones are hidden from other users, published ones can be opened by them, and the legend works in a narrow window.
