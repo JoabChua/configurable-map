@@ -41,36 +41,28 @@ Set `PORT` or `DATABASE_PATH` to change the API's defaults. If you change `PORT`
 ## Architecture
 
 ```mermaid
-flowchart LR
+flowchart TB
   user([User])
 
-  subgraph browser["Browser: apps/web"]
-    panel["Configuration panel<br/>list, editor, publish"]
-    hook["useConfigurations<br/>open configuration, API calls"]
-    map["MapWorkspace<br/>map and attribute table"]
+  subgraph web["Web app: apps/web (React)"]
+    direction LR
+    panel["Configuration panel<br/>choose, customise, publish"]
+    map["Map and attribute table"]
+    panel -- "applies configuration" --> map
   end
 
   subgraph api["API: apps/api (Fastify)"]
-    auth["Authenticate<br/>demo X-User-Id header"]
-    routes["Routes<br/>HTTP and validation"]
-    service["Service<br/>ownership and visibility rules"]
-    repo["Repository<br/>SQL"]
+    direction LR
+    auth["Authenticate<br/>demo user header"] --> routes["Routes<br/>validate requests"] --> service["Service<br/>who can see and publish"] --> repo["Repository<br/>SQL"]
   end
 
-  shared["packages/shared<br/>Zod schemas and types"]
-  db[("SQLite<br/>users, datasets,<br/>configurations")]
-  arcgis["ArcGIS feature service<br/>tree data"]
+  db[("SQLite<br/>saved configurations")]
+  arcgis["ArcGIS feature service<br/>tree data (external)"]
 
-  user --> panel
-  user --> map
-  panel --> hook
-  hook -- "REST / JSON" --> auth
-  auth --> routes --> service --> repo --> db
-  hook -- "configuration" --> map
-  map -- "features" --> arcgis
-  panel -- "attribute range" --> arcgis
-  shared -.-> panel
-  shared -.-> routes
+  user --> web
+  web -- "load, save and publish<br/>configurations (REST)" --> api
+  web -- "read trees" --> arcgis
+  api --> db
 ```
 
 Save-and-share and startup sequences, and a possible production deployment, are in [docs/architecture.md](docs/architecture.md).
