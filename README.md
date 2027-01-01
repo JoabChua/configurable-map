@@ -183,13 +183,14 @@ Errors share one shape, `{ code, message, details? }`:
 
 1. **Real sign-in** through OIDC. Only `users/authenticate.ts` on the API and the demo user hook and client header in the frontend would change.
 2. **Edit your own saved configurations. This is the main UX improvement I would make next.** Today, a small correction means saving another copy, which is awkward and fills up the list. I would add an update endpoint limited to the owner's private configurations, and an **Edit** button beside **Customise a copy**. Published ones would stay fixed, so nobody's shared view changes unexpectedly.
-3. **Delete and unpublish**, after deciding what happens to people already using a published configuration.
-4. **Sharing with named people or teams**, using a `configuration_shares` table.
-5. **Category colouring**, by extending the colour schema and raising `schema_version`.
-6. **Postgres with versioned migrations**, and a deployed environment as sketched in [docs/architecture.md](docs/architecture.md#possible-production-deployment).
-7. **Browser tests in CI**, with the feature service mocked.
+3. **Let users choose their own starting configuration.** The app always opens on the dataset's default, as the brief asks. Someone who uses the same saved configuration every day still has to click it, or bookmark its link.
+4. **Delete and unpublish**, after deciding what happens to people already using a published configuration.
+5. **Sharing with named people or teams**, using a `configuration_shares` table.
+6. **Category colouring**, by extending the colour schema and raising `schema_version`.
+7. **Postgres with versioned migrations**, and a deployed environment as sketched in [docs/architecture.md](docs/architecture.md#possible-production-deployment).
+8. **Browser tests in CI**, with the feature service mocked.
 
-Comments marked `EXTENDING` in the code show where these would go.
+Comments marked `EXTENDING` in the code show where most of these would go.
 
 ## AI usage disclosure
 
