@@ -45,6 +45,10 @@ export function useConfigurations(datasetId: string, userId: string | null) {
     if (!userId) return;
     const api = createApi(userId);
     const ticket = ++latest.current;
+    // Clear first, so the previous user's private items never show while this one's load.
+    setItems([]);
+    setActive(null);
+    setNotice(null);
 
     const load = async () => {
       const linkedId = readLinkedId();
@@ -68,9 +72,6 @@ export function useConfigurations(datasetId: string, userId: string | null) {
         setNotice(first.message);
       } catch (error) {
         if (ticket !== latest.current) return;
-        // Never leave the previous user's private items on screen.
-        setItems([]);
-        setActive(null);
         setNotice(messageOf(error));
       }
     };

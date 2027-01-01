@@ -33,6 +33,9 @@ export const MapWorkspace = memo(function MapWorkspace({ config, onLayerReady, o
       const layer = new FeatureLayer({
         url: FEATURE_LAYER_URL,
         outFields: ["*"],
+        // The service hides trees when zoomed out past 1:10,000. A phone has to zoom out
+        // further than that to fit the whole area, so it would open on an empty map.
+        minScale: 0,
         popupTemplate: {
           title: "{Cmn_Name} (Tree {Tree_ID})",
           content: [

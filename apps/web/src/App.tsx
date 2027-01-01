@@ -112,8 +112,9 @@ export default function App() {
           </p>
         )}
 
-        {editing ? (
+        {editing && active ? (
           <ConfigurationEditor
+            basedOn={active.name}
             draft={editing.draft}
             fields={fields}
             layer={layer}
@@ -124,17 +125,18 @@ export default function App() {
         ) : (
           <div className="browse">
             {active && (
-              <ActiveConfiguration
-                key={`${active.id}-${active.visibility}`}
-                saved={active}
-                isOwner={active.owner?.id === userId}
-                onCustomise={startEditing}
-                onPublish={() => void publish(active.id)}
-              />
+              <>
+                <ActiveConfiguration
+                  key={`${active.id}-${active.visibility}`}
+                  saved={active}
+                  isOwner={active.owner?.id === userId}
+                  onCustomise={startEditing}
+                  onPublish={() => void publish(active.id)}
+                />
+                <ConfigurationList items={items} userId={userId} activeId={active.id} onOpen={(id) => void open(id)} />
+              </>
             )}
-            {userId && (
-              <ConfigurationList items={items} userId={userId} activeId={active?.id} onOpen={(id) => void open(id)} />
-            )}
+            {!active && !notice && !userError && <p className="loading hint">Loading configurations…</p>}
           </div>
         )}
       </aside>

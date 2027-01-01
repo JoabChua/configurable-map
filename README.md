@@ -11,7 +11,7 @@ Built on the [starter app](https://github.com/CornCobs/configurable-map), which 
 | Symbology | Colour and size can each follow a numeric attribute, using editable stops. Choosing an attribute fits the stops to its real range. |
 | Attribute table | One ordered list controls both settings: position sets column order, and a column not in the list is hidden. |
 | Predefined configuration | "Standard view" is seeded in the database and loaded through the API when the app first opens. |
-| Custom configurations | Customise the open configuration with a live preview, name it and save it. It can be reopened later from the list. |
+| Custom configurations | Customise a copy of the open configuration with a live preview, name it and save it. It can be reopened later from the list. |
 | Sharing | The owner publishes a configuration. It then appears for every user, and can also be opened by link. |
 
 To try sharing on your own, use the **Viewing as** menu to switch between the demo users Alice, Ben and Chloe.
@@ -101,6 +101,7 @@ Save-and-share and startup sequences, and a possible production deployment, are 
 - It moved into `apps/web` so that the API and the shared schema can sit beside it.
 - `App.tsx` was split up. The map and table are now in `components/MapWorkspace.tsx`.
 - **The configuration is now applied in an effect.** The starter applied it in an inline `ref` callback, which React runs on every render. Once the app had state, any re-render would have put the sample configuration back.
+- The layer's zoom limit is removed. The service hides trees past 1:10,000, which left the map empty on a phone.
 - The `configure` helper is unchanged, apart from importing its type from the shared package.
 - The sample configuration became the seeded default, with more table columns.
 
@@ -169,7 +170,7 @@ Errors share one shape, `{ code, message, details? }`:
 ## Known limitations
 
 - **The demo identity is not secure.** Anyone can send any user id. Do not deploy it as is.
-- Configurations can't be updated, deleted or unpublished.
+- **Saved configurations can't be edited, deleted or unpublished.** The brief says updating and deleting are not required, so they are left out on purpose. Customising a saved configuration always creates a new one, and the app says so.
 - Only numeric attributes can drive colour or size. Colouring by category, such as `Condition`, isn't supported.
 - Evenly spaced stops can look flat when a few values are extreme. They can be adjusted by hand.
 - The legend shows an extra "others" entry, because of how the provided `configure` helper builds its renderer.
@@ -181,11 +182,12 @@ Errors share one shape, `{ code, message, details? }`:
 ## Further improvements
 
 1. **Real sign-in** through OIDC. Only `users/authenticate.ts` on the API and the demo user hook and client header in the frontend would change.
-2. **Update, delete and unpublish**, after deciding what happens to people already using a published configuration.
-3. **Sharing with named people or teams**, using a `configuration_shares` table.
-4. **Category colouring**, by extending the colour schema and raising `schema_version`.
-5. **Postgres with versioned migrations**, and a deployed environment as sketched in [docs/architecture.md](docs/architecture.md#possible-production-deployment).
-6. **Browser tests in CI**, with the feature service mocked.
+2. **Edit your own saved configurations. This is the main UX improvement I would make next.** Today, a small correction means saving another copy, which is awkward and fills up the list. I would add an update endpoint limited to the owner's private configurations, and an **Edit** button beside **Customise a copy**. Published ones would stay fixed, so nobody's shared view changes unexpectedly.
+3. **Delete and unpublish**, after deciding what happens to people already using a published configuration.
+4. **Sharing with named people or teams**, using a `configuration_shares` table.
+5. **Category colouring**, by extending the colour schema and raising `schema_version`.
+6. **Postgres with versioned migrations**, and a deployed environment as sketched in [docs/architecture.md](docs/architecture.md#possible-production-deployment).
+7. **Browser tests in CI**, with the feature service mocked.
 
 Comments marked `EXTENDING` in the code show where these would go.
 

@@ -14,11 +14,15 @@ export function ActiveConfiguration({ saved, isOwner, onCustomise, onPublish }: 
   const [copyLabel, setCopyLabel] = useState("Copy link");
   const canPublish = isOwner && saved.visibility === "private";
 
-  const copyLink = () =>
-    navigator.clipboard.writeText(window.location.href).then(
-      () => setCopyLabel("Link copied"),
-      () => setCopyLabel("Copy it from the address bar"),
-    );
+  const copyLink = async () => {
+    try {
+      // Undefined on plain HTTP, except on localhost, so this can throw as well as reject.
+      await navigator.clipboard.writeText(window.location.href);
+      setCopyLabel("Link copied");
+    } catch {
+      setCopyLabel("Copy it from the address bar");
+    }
+  };
 
   return (
     <section className="active" aria-label="Open configuration">
@@ -39,7 +43,7 @@ export function ActiveConfiguration({ saved, isOwner, onCustomise, onPublish }: 
       ) : (
         <div className="actions">
           <button type="button" className="primary" onClick={onCustomise}>
-            Customise
+            Customise a copy
           </button>
           {canPublish && (
             <button type="button" onClick={() => setConfirming(true)}>
@@ -47,7 +51,7 @@ export function ActiveConfiguration({ saved, isOwner, onCustomise, onPublish }: 
             </button>
           )}
           {saved.owner && saved.visibility === "published" && (
-            <button type="button" onClick={copyLink}>
+            <button type="button" onClick={() => void copyLink()}>
               {copyLabel}
             </button>
           )}

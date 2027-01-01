@@ -129,6 +129,10 @@ body,
   margin-top: 6px;
 }
 
+.sidebar .loading {
+  padding: 20px;
+}
+
 .group {
   display: grid;
   gap: 6px;

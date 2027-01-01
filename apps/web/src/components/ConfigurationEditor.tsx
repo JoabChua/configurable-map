@@ -24,6 +24,8 @@ const NEW_SIZE_STOPS: SizeStop[] = [
 ];
 
 type Props = {
+  /** Name of the configuration this copy started from. */
+  basedOn: string;
   draft: Configuration;
   fields: DatasetField[];
   layer: FeatureLayer | null;
@@ -33,10 +35,11 @@ type Props = {
   onCancel: () => void;
 };
 
-export function ConfigurationEditor({ draft, fields, layer, onChange, onSave, onCancel }: Props) {
+export function ConfigurationEditor({ basedOn, draft, fields, layer, onChange, onSave, onCancel }: Props) {
   const [name, setName] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [rangeLookups, setRangeLookups] = useState(0);
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const numericFields = symbologyFields(fields);
@@ -46,6 +49,8 @@ export function ConfigurationEditor({ draft, fields, layer, onChange, onSave, on
   const result = createConfigurationSchema.safeParse({ name, config: draft });
   const errorAt = (...path: string[]) =>
     result.error?.issues.find((issue) => path.every((key, index) => issue.path[index] === key))?.message;
+  // Until a new field's range arrives, the stops still belong to the previous field.
+  const fitting = rangeLookups > 0;
   const nameError = submitted ? errorAt("name") : undefined;
 
   const setSymbol = <K extends "color" | "size">(kind: K, value: Configuration["symbolConfig"][K]) =>
@@ -57,7 +62,9 @@ export function ConfigurationEditor({ draft, fields, layer, onChange, onSave, on
     else setSymbol("size", { field, stops: size?.stops ?? NEW_SIZE_STOPS });
 
     // If the lookup fails the old values stay, and the user can still type their own.
+    setRangeLookups((count) => count + 1);
     const range = layer && (await queryFieldRange(layer, field).catch(() => null));
+    setRangeLookups((count) => count - 1);
     if (!range) return;
     onChange((current) => {
       const symbols = current.symbolConfig;
@@ -77,6 +84,7 @@ export function ConfigurationEditor({ draft, fields, layer, onChange, onSave, on
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (saving || fitting) return;
     setSubmitted(true);
     setSaveError(null);
     if (!result.success) return;
@@ -93,7 +101,9 @@ export function ConfigurationEditor({ draft, fields, layer, onChange, onSave, on
     <form className="editor" onSubmit={submit} noValidate>
       <div className="editor-body">
         <h2 className="active-name">New configuration</h2>
-        <p className="hint">Changes show on the map and table as you make them.</p>
+        <p className="hint">
+          Based on "{basedOn}", which won't change. Your edits show on the map and table as you make them.
+        </p>
         <label className="field">
           Name
           <input
@@ -163,8 +173,8 @@ export function ConfigurationEditor({ draft, fields, layer, onChange, onSave, on
           </p>
         )}
         <div className="actions">
-          <button type="submit" className="primary" disabled={saving}>
-            {saving ? "Saving…" : "Save configuration"}
+          <button type="submit" className="primary" disabled={saving || fitting}>
+            {saving ? "Saving…" : fitting ? "Reading values…" : "Save configuration"}
           </button>
           <button type="button" onClick={onCancel}>
             Cancel
