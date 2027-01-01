@@ -1,4 +1,12 @@
 node_modules
 dist
+data
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+!.env.example
 .DS_Store
 *.log
+*.tsbuildinfo

@@ -6,20 +6,9 @@ import type { SizeVariableProperties } from "@arcgis/core/renderers/visualVariab
 import SimpleMarkerSymbol from "@arcgis/core/symbols/SimpleMarkerSymbol";
 import FieldColumnTemplate from "@arcgis/core/widgets/FeatureTable/support/FieldColumnTemplate";
 import TableTemplate from "@arcgis/core/widgets/FeatureTable/support/TableTemplate";
+import type { Configuration } from "@configurable-map/shared";
 
-type SizeStop = { value: number; size: number };
-type ColorStop = { value: number; color: string };
-
-export type Configuration = {
-  symbolConfig: {
-    size?: { field: string; stops: SizeStop[] };
-    color?: { field: string; stops: ColorStop[] };
-  };
-  tableConfig: {
-    columns: string[];
-  };
-};
-
+/** Provided by the starter app. Only the type has moved, to @configurable-map/shared. */
 export const configure = (
   layer: FeatureLayer,
   table: HTMLArcgisFeatureTableElement,

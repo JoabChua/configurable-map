@@ -1,25 +1,16 @@
 {
-  "name": "arcgis-trees-map",
+  "name": "configurable-map",
   "private": true,
-  "version": "0.0.0",
   "type": "module",
+  "engines": { "node": ">=22.13" },
+  "packageManager": "pnpm@11.5.2",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "@arcgis/core": "^5.1.15",
-    "@arcgis/map-components": "^5.1.15",
-    "@arcgis/map-components-react": "^5.1.15",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "dev": "concurrently -k -n api,web -c blue,green \"pnpm --filter @configurable-map/api dev\" \"pnpm --filter @configurable-map/web dev\"",
+    "build": "pnpm --filter @configurable-map/web build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test"
   },
   "devDependencies": {
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0",
-    "@vitejs/plugin-react": "^4.3.1",
-    "typescript": "^5.5.3",
-    "vite": "^5.3.4"
+    "concurrently": "^9.1.0"
   }
 }
